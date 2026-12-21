@@ -1,0 +1,45 @@
+// Provisions the GCP infrastructure with Terraform.
+// Requires a Jenkins "Secret file" credential with id `gcp-sa-key` and a `GCP_PROJECT` parameter.
+pipeline {
+    agent any
+    parameters {
+        string(name: 'GCP_PROJECT', description: 'GCP project ID')
+        booleanParam(name: 'APPLY', defaultValue: false, description: 'Apply the plan (otherwise plan only)')
+    }
+    environment {
+        TF_IN_AUTOMATION = 'true'
+        TF_VAR_project   = "${params.GCP_PROJECT}"
+    }
+    stages {
+        stage('Init & validate') {
+            steps {
+                dir('infra/terraform') {
+                    sh 'terraform init -input=false'
+                    sh 'terraform fmt -check && terraform validate'
+                }
+            }
+        }
+        stage('Plan') {
+            steps {
+                dir('infra/terraform') {
+                    withCredentials([file(credentialsId: 'gcp-sa-key', variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
+                        sh 'terraform plan -input=false -out=tfplan'
+                    }
+                }
+            }
+        }
+        stage('Apply') {
+            when { expression { params.APPLY } }
+            steps {
+                dir('infra/terraform') {
+                    withCredentials([file(credentialsId: 'gcp-sa-key', variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
+                        sh 'terraform apply -input=false tfplan'
+                    }
+                }
+            }
+        }
+    }
+    post {
+        always { archiveArtifacts artifacts: 'infra/terraform/tfplan', allowEmptyArchive: true }
+    }
+}

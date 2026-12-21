@@ -1,0 +1,33 @@
+# Local stack: NGINX streaming node + Flask catalogue + MySQL (stands in for AWS RDS)
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-myflixusers}
+      MYSQL_USER: ${DB_USER:-myflix}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+
+  catalogue:
+    build: ./app
+    env_file: .env
+    environment:
+      DB_HOST: db
+      VIDEO_BASE_URL: /videos
+    depends_on:
+      db: { condition: service_healthy }
+
+  streaming:
+    build: ./streaming
+    environment:
+      FLASK_UPSTREAM: catalogue:5000
+    ports: ["8080:80", "1935:1935"]
+    volumes:
+      - ./media:/var/media/mp4:ro     # put bbb.mp4 / sbw.mp4 here
+    depends_on: [catalogue]

@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+    <title>Register - MyFlix</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Register for MyFlix</h1>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form action="/register" method="post">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="/login">Login here</a>.</p>
+</body>
+</html>

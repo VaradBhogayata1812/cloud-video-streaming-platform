@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="//vjs.zencdn.net/7.8.2/video-js.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
+    <script src="//vjs.zencdn.net/7.8.2/video.min.js"></script>
+</head>
+<body>
+    <h1>Video Player</h1>
+    <video id="my_video_1" class="video-js vjs-default-skin full-screen-video" width="640px" height="267px"
+           controls preload="none" poster="{{ url_for('static', filename='thumbnails/' + video_thumbnail) }}"
+           data-setup='{}'>
+        <source src="{{ video_base_url }}/{{ video_name }}" type="video/mp4">
+    </video>
+</body>
+</html>
